@@ -1,0 +1,14 @@
+torch>=2.1
+diffusers>=0.30
+transformers>=4.40
+peft>=0.10
+accelerate>=0.30
+safetensors
+einops
+numpy
+scipy
+pyyaml
+tqdm
+h5py
+Pillow
+imageio

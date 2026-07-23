@@ -1,0 +1,13 @@
+runs/
+runs_smoke/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.pt
+*.npz
+.DS_Store
+data/
+libero/
+wandb/

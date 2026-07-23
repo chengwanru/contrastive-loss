@@ -1,0 +1,91 @@
+# Minimal verification config. Groups A/B/C share everything except loss switches.
+
+experiment:
+  name: gap1_action_recoverability
+  seed: 42
+  output_dir: runs
+
+data:
+  suite: libero_spatial
+  libero_root: null  # set on training machine, e.g. /data/libero
+  split_seed: 42
+  train_ratio: 0.70
+  probe_val_ratio: 0.10
+  held_out_ratio: 0.20
+  action_dim: 7  # pos(3) + rot(3) + gripper(1)
+  # frame / clip settings for TI2V finetune
+  num_frames: 16
+  image_size: 256
+  camera: agentview_rgb
+  prompt_template: "robot manipulation: {task_id}"
+
+f_wm:
+  # After `python scripts/inspect_wan_blocks.py`, set concrete values and lock them.
+  block_index: -3
+  noise_timestep: 500
+  pooling: mean
+
+model:
+  pretrained: Wan-AI/Wan2.2-TI2V-5B
+  # true: FakeWan for local smoke. false on GPU after weights + data are ready.
+  use_fake_backbone: true
+  # Set from inspect_wan_blocks.py (FakeWan default 128).
+  feat_dim: 128
+  lora:
+    r: 32
+    alpha: 64
+    dropout: 0.0
+    # If peft target match fails on your diffusers version, adjust after inspect.
+    target_modules: ["to_q", "to_k", "to_v", "to_out.0", "ffn.net.0.proj", "ffn.net.2"]
+
+projection:
+  type: mlp  # linear | mlp
+  hidden_dim: 256
+  out_dim: 128
+
+action_encoder:
+  hidden_dim: 256
+  out_dim: 128
+
+action_head:  # group C training only; discarded at eval
+  hidden_dim: 256
+
+probe:
+  mlp_hidden_dim: 256
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  max_epochs: 50
+  batch_size: 256
+  early_stop_patience: 5
+  seeds: [0, 1, 2]
+
+contrastive:
+  enabled: false  # overridden by train_contrastive
+  lambda: 0.1
+  temperature: 0.07
+  delta_t: 10
+  extra_same_task_negatives: 2
+  extra_cross_task_negatives: 1
+  use_in_batch_negatives: true
+
+direct:
+  enabled: false  # overridden by train_direct
+  lambda_aux: 0.1
+
+train:
+  lr: 1.0e-4
+  weight_decay: 0.01
+  max_steps: 5000
+  batch_size: 1
+  grad_accum_steps: 4
+  log_every: 50
+  ckpt_every: 500
+  eval_curve_every: 1000  # save ckpt used for recoverability curves
+  recon_degrade_warn: 0.20
+  num_workers: 4
+  mixed_precision: bf16
+  max_grad_norm: 1.0
+
+eval:
+  retrieval_ks: [1, 5]
+  gallery_size: 512
