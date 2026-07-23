@@ -31,7 +31,16 @@ cd "$INSTALL_DIR"
 if [[ ! -x "$INSTALL_DIR/nodejs22/bin/node" ]]; then
   echo "[1/4] download Node ${NODE_VER} (${NODE_ARCH})..."
   if [[ ! -f "$NODE_TGZ" ]]; then
-    wget -q --show-progress "$NODE_URL" -O "$NODE_TGZ"
+    if command -v curl >/dev/null 2>&1; then
+      curl -L --fail --progress-bar "$NODE_URL" -o "$NODE_TGZ"
+    elif command -v wget >/dev/null 2>&1; then
+      wget -q --show-progress "$NODE_URL" -O "$NODE_TGZ"
+    else
+      echo "Neither curl nor wget found. Install one, or manually download:"
+      echo "  $NODE_URL"
+      echo "into: $INSTALL_DIR/$NODE_TGZ"
+      exit 1
+    fi
   fi
   echo "[2/4] extract..."
   rm -rf "node-${NODE_VER}-${NODE_ARCH}" nodejs22
