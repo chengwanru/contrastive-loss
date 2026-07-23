@@ -6,6 +6,7 @@ See:
 
 - `Gap1_最小验证实验计划.md` — short plan
 - `Handoff_实验完整说明.md` — implementation handoff
+- `docs/GPU_NEXT_STEPS.md` — cluster setup, **model/data download**, job submit
 
 ## Groups
 
@@ -19,20 +20,16 @@ Eval: `scripts/eval_probe.py` (linear probe primary, MLP aux, retrieval@1/5).
 
 ## Workflow
 
-1. **Dev machine**：改代码、跑 `python scripts/smoke_test.py`（FakeWan + 合成数据）。
-2. **`git push` → GPU 机 `git pull`**。
-3. **GPU 机**：环境配置 + LIBERO 数据下载 + Wan 权重下载，再正式训练。  
-   详见 [`docs/GPU_NEXT_STEPS.md`](docs/GPU_NEXT_STEPS.md)。
+1. **Dev machine**: edit code, run `python scripts/smoke_test.py`.
+2. **`git push` → cluster `git pull`**.
+3. **Cluster**: env + download Wan/LIBERO + **submit training jobs** (do not train on login nodes).  
+   Details: [`docs/GPU_NEXT_STEPS.md`](docs/GPU_NEXT_STEPS.md).
 
 ```bash
-# GPU 机（权重与数据就绪后）
-pip install -r requirements.txt
-export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
-# 将 configs/default.yaml 中 use_fake_backbone 设为 false，并填写 libero_root / f_wm
-
-python scripts/train_baseline.py --config configs/default.yaml
-python scripts/train_contrastive.py --config configs/default.yaml
-python scripts/train_direct.py --config configs/default.yaml
-python scripts/eval_probe.py --config configs/default.yaml \
-  --ckpt runs/baseline/ckpt_step5000.pt --group baseline
+# Edit configs/default.yaml first: libero_root / pretrained / use_fake_backbone=false
+# Slurm example (other platforms: put the same python entrypoints in your job launcher)
+sbatch scripts/slurm_train.sh baseline
+sbatch scripts/slurm_train.sh contrastive
+sbatch scripts/slurm_train.sh direct
+sbatch scripts/slurm_train.sh eval baseline runs/baseline/ckpt_step5000.pt
 ```

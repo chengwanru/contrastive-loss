@@ -7,7 +7,8 @@ experiment:
 
 data:
   suite: libero_spatial
-  libero_root: null  # set on training machine, e.g. /data/libero
+  # Cluster: /home/ma-user/work/dataset/libero  (parent of libero_spatial/)
+  libero_root: null
   split_seed: 42
   train_ratio: 0.70
   probe_val_ratio: 0.10
@@ -26,8 +27,9 @@ f_wm:
   pooling: mean
 
 model:
-  pretrained: Wan-AI/Wan2.2-TI2V-5B
-  # true: FakeWan for local smoke. false on GPU after weights + data are ready.
+  # Cluster: /home/ma-user/work/model/Wan2.2-TI2V-5B-Diffusers
+  pretrained: Wan-AI/Wan2.2-TI2V-5B-Diffusers
+  # true: FakeWan for local smoke. false on cluster after weights + data are ready.
   use_fake_backbone: true
   # Set from inspect_wan_blocks.py (FakeWan default 128).
   feat_dim: 128

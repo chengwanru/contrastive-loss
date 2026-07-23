@@ -11,3 +11,7 @@ venv/
 data/
 libero/
 wandb/
+scripts/cluster_claude/kimi.env
+*.env
+!scripts/cluster_claude/kimi.env.example
+.claude/
