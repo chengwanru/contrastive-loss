@@ -13,10 +13,16 @@ if [[ ! -f "$ENV_FILE" ]]; then
   exit 1
 fi
 
+# 加载 env（值里有空格的必须在 kimi.env 里加引号，例如 ANTHROPIC_MODEL="kimi 2.6"）
 set -a
 # shellcheck disable=SC1090
 source "$ENV_FILE"
 set +a
+
+# 兼容未加引号的旧 kimi.env
+if [[ -z "${ANTHROPIC_MODEL:-}" ]]; then
+  export ANTHROPIC_MODEL="kimi 2.6"
+fi
 
 # ===== 以下与同学脚本一致 =====
 # 1. 清空官方 Key（使用第三方 API 时通常需要）
