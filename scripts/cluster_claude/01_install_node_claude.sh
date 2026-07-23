@@ -1,30 +1,27 @@
 #!/usr/bin/env bash
-# 在 GPU / 华为云 notebook 登录节点上跑一次：安装 Node.js 22 + Claude Code CLI
-#
-# 集群路径规范：
-#   /home/ma-user/work/algorithm/...  代码 / 工具（本脚本默认装这里）
-#   /home/ma-user/work/dataset/...    训练数据（不要把 Node 装这里）
-#   /home/ma-user/work/model/...      模型权重
+# 与同学同一套：Node v22.11.0 + Claude Code v2.1.121 + Kimi Coding API
+# 唯一区别：INSTALL_DIR 路径（你的在 algorithm/tools，同学的在 dataset/.../claude）
 #
 # 用法：
 #   bash scripts/cluster_claude/01_install_node_claude.sh
 
 set -euo pipefail
 
-############################
-# 默认：跟 repo 同级的工具目录（持久化，且不占用 dataset/model）
-############################
-# repo: /home/ma-user/work/algorithm/cwr_wulan1/contrastive-loss
+# 你的持久化路径（同学是 .../dataset/VideoX_Fun/claude/Node，工具相同，路径按集群规范改到 algorithm）
 INSTALL_DIR="${INSTALL_DIR:-/home/ma-user/work/algorithm/cwr_wulan1/tools/claude/Node}"
 
+# ---- 与同学锁定同一版本（不要随意改）----
 NODE_VER="v22.11.0"
-# x86_64 用 linux-x64；ARM 改成 linux-arm64
-NODE_ARCH="${NODE_ARCH:-linux-x64}"
+NODE_ARCH="${NODE_ARCH:-linux-x64}"          # 同学：linux-x64
+CLAUDE_CODE_VERSION="2.1.121"               # 同学界面：Claude Code v2.1.121
+# ------------------------------------------
+
 NODE_TGZ="node-${NODE_VER}-${NODE_ARCH}.tar.xz"
 NODE_URL="https://nodejs.org/dist/${NODE_VER}/${NODE_TGZ}"
 
 echo "HOME=$HOME"
 echo "INSTALL_DIR=$INSTALL_DIR"
+echo "NODE=$NODE_VER  CLAUDE_CODE=@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
 mkdir -p "$INSTALL_DIR"
 cd "$INSTALL_DIR"
 
@@ -36,7 +33,7 @@ if [[ ! -x "$INSTALL_DIR/nodejs22/bin/node" ]]; then
     elif command -v wget >/dev/null 2>&1; then
       wget -q --show-progress "$NODE_URL" -O "$NODE_TGZ"
     else
-      echo "Neither curl nor wget found. Install one, or manually download:"
+      echo "Neither curl nor wget found. Manually download:"
       echo "  $NODE_URL"
       echo "into: $INSTALL_DIR/$NODE_TGZ"
       exit 1
@@ -54,6 +51,7 @@ NODE_BIN="$INSTALL_DIR/nodejs22/bin"
 NPM_GLOBAL="$INSTALL_DIR/npm-global"
 mkdir -p "$NPM_GLOBAL"
 
+# 与同学相同：npm global prefix + PATH
 MARKER_BEGIN="# >>> claude-node path (managed) >>>"
 MARKER_END="# <<< claude-node path (managed) <<<"
 if [[ -f "$HOME/.bashrc" ]]; then
@@ -77,14 +75,15 @@ npm config set prefix "$NPM_GLOBAL"
 
 echo "[3/4] node=$(node -v)  npm=$(npm -v)"
 
-echo "[4/4] install Claude Code CLI globally into npm-global..."
-npm install -g @anthropic-ai/claude-code
+echo "[4/4] install Claude Code @$CLAUDE_CODE_VERSION (same as classmate)..."
+npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
 
 echo
-echo "OK. Open a new shell or: source ~/.bashrc"
-echo "Then:  which node && which claude && node -v && claude --version"
+echo "OK. Run: source ~/.bashrc"
+echo "Check: node -v && claude --version"
+echo "  expect node v22.11.0 ; claude ~ 2.1.121"
 echo
-echo "Next:"
+echo "Next (same as classmate kimi.sh flow):"
 echo "  cp scripts/cluster_claude/kimi.env.example scripts/cluster_claude/kimi.env"
-echo "  # edit Token, then:"
-echo "  bash scripts/cluster_claude/02_run_kimi_claude.sh"
+echo "  # put YOUR token"
+echo "  bash scripts/cluster_claude/kimi.sh"
