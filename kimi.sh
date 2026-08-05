@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 同学 kimi.sh —— 只改了 PATH
+
 
 export PATH="/home/ma-user/work/algorithm/cwr_wulan1/tools/claude/Node/nodejs22/bin:/home/ma-user/work/algorithm/cwr_wulan1/tools/claude/Node/npm-global/bin:$PATH"
 
