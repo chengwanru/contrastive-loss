@@ -2,12 +2,6 @@
 
 Minimal verification: does action-supervised contrastive (and direct MSE) loss improve action-recoverability of Wan2.2-TI2V-5B intermediate features on LIBERO `libero_spatial`?
 
-See:
-
-- `Gap1_最小验证实验计划.md` — short plan
-- `Handoff_实验完整说明.md` — implementation handoff
-- `docs/GPU_NEXT_STEPS.md` — cluster setup, **model/data download**, job submit
-
 ## Groups
 
 | ID | Script | Loss |
